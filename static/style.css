@@ -101,3 +101,42 @@ h1 {
   font-size: 1.05rem;
   margin: 0 0 16px;
 }
+
+/* 보기를 고르지 않고 제출했을 때 안내 */
+.error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #a35a00;
+}
+
+/* 채점 후 보기 표시: 정답은 초록, 내가 고른 오답은 빨강 */
+.option.correct {
+  border-color: #2e8b57;
+  background: #eef8f1;
+}
+
+.option.wrong {
+  border-color: #c0392b;
+  background: #fdeeee;
+}
+
+.verdict {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin: 16px 0 8px;
+}
+
+.verdict.ok {
+  color: #2e8b57;
+}
+
+.verdict.ng {
+  color: #c0392b;
+}
+
+.explanation {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f6f8fb;
+}

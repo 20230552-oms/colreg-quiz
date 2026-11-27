@@ -37,6 +37,8 @@ def create_app(test_config=None):
         session["category"] = category
         session["question_ids"] = db.pick_question_ids(category, 10)
         session["index"] = 0
+        # 문제마다 {question_id, chosen, is_correct}를 순서대로 쌓는다 (결과 화면에서 사용)
+        session["answers"] = []
         return redirect(url_for("quiz"))
 
     @app.route("/quiz", methods=["GET", "POST"])
@@ -45,17 +47,31 @@ def create_app(test_config=None):
         if not question_ids:
             return redirect(url_for("index"))
 
-        if request.method == "POST":
-            # 이번 단계에서는 채점하지 않고 다음 문제로만 넘어간다
-            session["index"] = session.get("index", 0) + 1
-            return redirect(url_for("quiz"))
-
         index = session.get("index", 0)
         total = len(question_ids)
         if index >= total:
             return render_template("quiz.html", finished=True, total=total)
 
         question = db.get_question(question_ids[index])
+        answers = session.get("answers", [])
+        # 현재 문제에 이미 답했는지 (새로고침·재제출 시 중복 기록 방지)
+        answered = len(answers) > index
+        error = None
+
+        if request.method == "POST" and not answered:
+            choice = request.form.get("choice", "")
+            if choice not in ("1", "2", "3", "4"):
+                error = "보기를 하나 골라 주세요"
+            else:
+                chosen = int(choice)
+                answers.append({
+                    "question_id": question["id"],
+                    "chosen": chosen,
+                    "is_correct": chosen == question["answer"],
+                })
+                session["answers"] = answers
+                answered = True
+
         options = [question["option1"], question["option2"], question["option3"], question["option4"]]
         return render_template(
             "quiz.html",
@@ -64,6 +80,16 @@ def create_app(test_config=None):
             total=total,
             question=question,
             options=options,
+            error=error,
+            result=answers[index] if answered else None,
         )
+
+    @app.route("/next", methods=["POST"])
+    def next_question():
+        # 현재 문제에 답한 경우에만 다음 문제로 넘어간다
+        index = session.get("index", 0)
+        if len(session.get("answers", [])) > index:
+            session["index"] = index + 1
+        return redirect(url_for("quiz"))
 
     return app

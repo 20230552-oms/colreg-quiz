@@ -12,8 +12,36 @@
   <span class="badge">{{ question["category"] }}</span>
 </div>
 
+{% if result %}
+{# 제출 후: 채점 결과, 정답 보기, 해설 #}
+<div class="card">
+  <p class="situation">{{ question["situation"] }}</p>
+  {% for option in options %}
+  <div class="option
+    {%- if loop.index == question['answer'] %} correct
+    {%- elif loop.index == result['chosen'] %} wrong{% endif %}">
+    {{ loop.index }}. {{ option }}
+  </div>
+  {% endfor %}
+
+  {% if result["is_correct"] %}
+  <p class="verdict ok">정답</p>
+  {% else %}
+  <p class="verdict ng">오답</p>
+  {% endif %}
+  <p><strong>정답:</strong> {{ question["answer"] }}. {{ options[question["answer"] - 1] }}</p>
+  <p class="explanation">{{ question["explanation"] }}</p>
+
+  <form method="post" action="{{ url_for('next_question') }}">
+    <button type="submit" class="btn">다음 문제</button>
+  </form>
+</div>
+{% else %}
 <form method="post" action="{{ url_for('quiz') }}" class="card">
   <p class="situation">{{ question["situation"] }}</p>
+  {% if error %}
+  <p class="error">{{ error }}</p>
+  {% endif %}
   {% for option in options %}
   <label class="option">
     <input type="radio" name="choice" value="{{ loop.index }}">
@@ -22,5 +50,6 @@
   {% endfor %}
   <button type="submit" class="btn">제출</button>
 </form>
+{% endif %}
 {% endif %}
 {% endblock %}
