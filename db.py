@@ -1,0 +1,90 @@
+import json
+import os
+import sqlite3
+
+from flask import current_app, g
+
+# 문제 데이터 파일 경로
+QUESTIONS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "questions.json")
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category TEXT NOT NULL,
+    situation TEXT NOT NULL,
+    option1 TEXT NOT NULL,
+    option2 TEXT NOT NULL,
+    option3 TEXT NOT NULL,
+    option4 TEXT NOT NULL,
+    answer INTEGER NOT NULL CHECK (answer BETWEEN 1 AND 4),
+    explanation TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    category TEXT NOT NULL,
+    total INTEGER NOT NULL,
+    correct INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS answers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    attempt_id INTEGER NOT NULL REFERENCES attempts(id),
+    question_id INTEGER NOT NULL REFERENCES questions(id),
+    chosen INTEGER NOT NULL,
+    is_correct INTEGER NOT NULL
+);
+"""
+
+
+def get_db():
+    """요청마다 하나의 DB 연결을 만들어 g에 저장해 두고 재사용한다."""
+    if "db" not in g:
+        g.db = sqlite3.connect(current_app.config["DATABASE"])
+        g.db.row_factory = sqlite3.Row
+    return g.db
+
+
+def close_db(e=None):
+    """요청이 끝나면 DB 연결을 닫는다."""
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
+def init_db():
+    """테이블이 없으면 만들고, questions가 비어 있으면 questions.json을 읽어 넣는다."""
+    db = get_db()
+    db.executescript(SCHEMA)
+
+    count = db.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
+    if count == 0:
+        with open(QUESTIONS_JSON, encoding="utf-8") as f:
+            items = json.load(f)
+        # 파일 순서대로 넣으므로 Q01 → id 1, Q02 → id 2 ... 가 된다
+        for item in items:
+            db.execute(
+                "INSERT INTO questions (category, situation, option1, option2, option3, option4, answer, explanation)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    item["category"],
+                    item["situation"],
+                    *item["options"],
+                    item["answer"],
+                    item["explanation"],
+                ),
+            )
+        db.commit()
+
+
+def count_questions():
+    """저장된 문제 수를 돌려준다."""
+    return get_db().execute("SELECT COUNT(*) FROM questions").fetchone()[0]
+
+
+def init_app(app):
+    """앱에 DB 연결 정리 함수를 등록하고, 시작할 때 DB를 준비한다."""
+    app.teardown_appcontext(close_db)
+    with app.app_context():
+        init_db()
