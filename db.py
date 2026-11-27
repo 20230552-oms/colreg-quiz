@@ -104,6 +104,23 @@ def get_question(question_id):
     ).fetchone()
 
 
+def save_attempt(category, total, correct, answers):
+    """퀴즈 한 회차를 attempts에, 문제별 답을 answers에 저장하고 attempt id를 돌려준다."""
+    db = get_db()
+    cur = db.execute(
+        "INSERT INTO attempts (category, total, correct) VALUES (?, ?, ?)",
+        (category, total, correct),
+    )
+    attempt_id = cur.lastrowid
+    for a in answers:
+        db.execute(
+            "INSERT INTO answers (attempt_id, question_id, chosen, is_correct) VALUES (?, ?, ?, ?)",
+            (attempt_id, a["question_id"], a["chosen"], 1 if a["is_correct"] else 0),
+        )
+    db.commit()
+    return attempt_id
+
+
 def init_app(app):
     """앱에 DB 연결 정리 함수를 등록하고, 시작할 때 DB를 준비한다."""
     app.teardown_appcontext(close_db)

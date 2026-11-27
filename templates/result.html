@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>결과</h1>
+<p class="sub">분류: {{ category }}</p>
+
+<div class="card score">
+  <p class="score-main">{{ total }}문제 중 {{ correct }}개 맞힘</p>
+  <p class="score-rate">정답률 {{ rate }}%</p>
+</div>
+
+<h2>틀린 문제</h2>
+{% if wrong_list %}
+{% for w in wrong_list %}
+<div class="card wrong-item">
+  <p class="situation">{{ w.situation }}</p>
+  <p class="mine">내가 고른 답: {{ w.chosen }}</p>
+  <p class="right">정답: {{ w.answer }}</p>
+</div>
+{% endfor %}
+{% else %}
+<p>틀린 문제가 없습니다.</p>
+{% endif %}
+
+{# 다시 풀기: 같은 분류로 새 문제를 뽑는다 #}
+<form method="post" action="{{ url_for('start') }}">
+  <input type="hidden" name="category" value="{{ category }}">
+  <button type="submit" class="btn">다시 풀기</button>
+</form>
+<a href="/stats" class="btn btn-sub">정답률 통계</a>
+{% endblock %}

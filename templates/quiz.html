@@ -1,12 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-{% if finished %}
-<h1>퀴즈 끝</h1>
-<div class="card">
-  <p>{{ total }}문제를 모두 풀었습니다.</p>
-  <a href="{{ url_for('index') }}" class="btn">처음으로</a>
-</div>
-{% else %}
 <div class="meta">
   <span class="progress">{{ number }} / {{ total }}</span>
   <span class="badge">{{ question["category"] }}</span>
@@ -32,8 +25,9 @@
   <p><strong>정답:</strong> {{ question["answer"] }}. {{ options[question["answer"] - 1] }}</p>
   <p class="explanation">{{ question["explanation"] }}</p>
 
+  {# 마지막 문제에서는 [결과 보기], 그 외에는 [다음 문제] #}
   <form method="post" action="{{ url_for('next_question') }}">
-    <button type="submit" class="btn">다음 문제</button>
+    <button type="submit" class="btn">{% if number == total %}결과 보기{% else %}다음 문제{% endif %}</button>
   </form>
 </div>
 {% else %}
@@ -50,6 +44,5 @@
   {% endfor %}
   <button type="submit" class="btn">제출</button>
 </form>
-{% endif %}
 {% endif %}
 {% endblock %}

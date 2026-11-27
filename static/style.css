@@ -135,6 +135,56 @@ h1 {
   color: #c0392b;
 }
 
+/* 결과 화면 */
+h2 {
+  font-size: 1.15rem;
+  margin: 24px 0 12px;
+}
+
+.score {
+  text-align: center;
+}
+
+.score-main {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+.score-rate {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1f5fa8;
+  margin: 4px 0 0;
+}
+
+.wrong-item {
+  margin-bottom: 12px;
+}
+
+.wrong-item p {
+  margin: 4px 0;
+}
+
+.mine {
+  color: #c0392b;
+}
+
+.right {
+  color: #2e8b57;
+}
+
+/* 보조 버튼: 흰 바탕에 파란 테두리 */
+.btn-sub {
+  background: #fff;
+  color: #1f5fa8;
+  border: 1px solid #1f5fa8;
+}
+
+.btn-sub:hover {
+  background: #eef3fa;
+}
+
 .explanation {
   padding: 12px;
   border-radius: 8px;

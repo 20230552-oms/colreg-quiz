@@ -39,6 +39,8 @@ def create_app(test_config=None):
         session["index"] = 0
         # 문제마다 {question_id, chosen, is_correct}를 순서대로 쌓는다 (결과 화면에서 사용)
         session["answers"] = []
+        # 결과를 DB에 저장했는지 표시 (새 퀴즈마다 초기화)
+        session.pop("attempt_id", None)
         return redirect(url_for("quiz"))
 
     @app.route("/quiz", methods=["GET", "POST"])
@@ -50,7 +52,7 @@ def create_app(test_config=None):
         index = session.get("index", 0)
         total = len(question_ids)
         if index >= total:
-            return render_template("quiz.html", finished=True, total=total)
+            return redirect(url_for("result"))
 
         question = db.get_question(question_ids[index])
         answers = session.get("answers", [])
@@ -75,7 +77,6 @@ def create_app(test_config=None):
         options = [question["option1"], question["option2"], question["option3"], question["option4"]]
         return render_template(
             "quiz.html",
-            finished=False,
             number=index + 1,
             total=total,
             question=question,
@@ -91,5 +92,43 @@ def create_app(test_config=None):
         if len(session.get("answers", [])) > index:
             session["index"] = index + 1
         return redirect(url_for("quiz"))
+
+    @app.route("/result")
+    def result():
+        question_ids = session.get("question_ids")
+        answers = session.get("answers", [])
+        # 모든 문제에 답하지 않았으면 결과를 보여 주지 않는다
+        if not question_ids or len(answers) < len(question_ids):
+            return redirect(url_for("index"))
+
+        total = len(answers)
+        correct = sum(1 for a in answers if a["is_correct"])
+        rate = round(correct * 100 / total)
+
+        # 한 번만 저장: 이미 저장했으면 세션의 attempt_id가 있으므로 건너뛴다
+        if "attempt_id" not in session:
+            session["attempt_id"] = db.save_attempt(session["category"], total, correct, answers)
+
+        # 틀린 문제 목록: 상황 설명, 내가 고른 답, 정답
+        wrong_list = []
+        for a in answers:
+            if a["is_correct"]:
+                continue
+            q = db.get_question(a["question_id"])
+            options = [q["option1"], q["option2"], q["option3"], q["option4"]]
+            wrong_list.append({
+                "situation": q["situation"],
+                "chosen": f"{a['chosen']}. {options[a['chosen'] - 1]}",
+                "answer": f"{q['answer']}. {options[q['answer'] - 1]}",
+            })
+
+        return render_template(
+            "result.html",
+            category=session["category"],
+            total=total,
+            correct=correct,
+            rate=rate,
+            wrong_list=wrong_list,
+        )
 
     return app
