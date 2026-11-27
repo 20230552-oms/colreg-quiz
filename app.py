@@ -131,4 +131,57 @@ def create_app(test_config=None):
             wrong_list=wrong_list,
         )
 
+    @app.route("/stats")
+    def stats():
+        # 최근 기록 10개: 날짜는 분 단위까지만 보여 준다 (예: 2026-11-28 14:05)
+        recent = [
+            {
+                "date": row["created_at"][:16],
+                "category": row["category"],
+                "score": f"{row['correct']}/{row['total']}",
+                "rate": percent(row["correct"], row["total"]),
+            }
+            for row in db.recent_attempts(10)
+        ]
+
+        # 분류별 정답률: 기록이 없는 분류도 0으로 보여 준다
+        by_category = {row["category"]: row for row in db.category_stats()}
+        categories = []
+        for name in ("등화", "형상물"):
+            row = by_category.get(name)
+            solved = row["solved"] if row else 0
+            correct = row["correct"] if row else 0
+            categories.append({
+                "name": name,
+                "solved": solved,
+                "correct": correct,
+                "rate": percent(correct, solved),
+            })
+
+        # 정답률 낮은 문제 5개: 상황 설명은 앞 30자만 보여 준다
+        weakest = []
+        for row in db.weakest_questions(5):
+            situation = row["situation"]
+            if len(situation) > 30:
+                situation = situation[:30] + "…"
+            weakest.append({
+                "situation": situation,
+                "solved": row["solved"],
+                "rate": percent(row["correct"], row["solved"]),
+            })
+
+        return render_template(
+            "stats.html",
+            recent=recent,
+            categories=categories,
+            weakest=weakest,
+        )
+
     return app
+
+
+def percent(correct, total):
+    """정답률(%)을 정수로 돌려준다. 푼 문제가 없으면 None."""
+    if total == 0:
+        return None
+    return round(correct * 100 / total)

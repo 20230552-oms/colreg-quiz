@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>정답률 통계</h1>
+
+{% if not recent %}
+<p class="card">아직 기록이 없습니다</p>
+{% else %}
+<h2>최근 기록</h2>
+<table class="stats-table">
+  <thead>
+    <tr><th>날짜</th><th>분류</th><th>점수</th><th>정답률</th></tr>
+  </thead>
+  <tbody>
+    {% for r in recent %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{{ r.category }}</td>
+      <td>{{ r.score }}</td>
+      <td>{{ r.rate }}%</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>분류별 정답률</h2>
+<table class="stats-table">
+  <thead>
+    <tr><th>분류</th><th>푼 문제 수</th><th>맞힌 수</th><th>정답률</th></tr>
+  </thead>
+  <tbody>
+    {% for c in categories %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td>{{ c.solved }}</td>
+      <td>{{ c.correct }}</td>
+      <td>{% if c.rate is none %}-{% else %}{{ c.rate }}%{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>정답률 낮은 문제</h2>
+<table class="stats-table">
+  <thead>
+    <tr><th>상황 설명</th><th>푼 횟수</th><th>정답률</th></tr>
+  </thead>
+  <tbody>
+    {% for w in weakest %}
+    <tr>
+      <td class="text-left">{{ w.situation }}</td>
+      <td>{{ w.solved }}</td>
+      <td>{{ w.rate }}%</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<a href="{{ url_for('index') }}" class="btn btn-sub">처음으로</a>
+{% endblock %}

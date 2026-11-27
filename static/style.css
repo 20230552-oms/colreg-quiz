@@ -190,3 +190,25 @@ h2 {
   border-radius: 8px;
   background: #f6f8fb;
 }
+
+/* 통계 화면 표 */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #e3e3e3;
+  text-align: center;
+}
+
+.stats-table th {
+  background: #f6f8fb;
+}
+
+.stats-table .text-left {
+  text-align: left;
+}

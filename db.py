@@ -121,6 +121,37 @@ def save_attempt(category, total, correct, answers):
     return attempt_id
 
 
+def recent_attempts(limit=10):
+    """최근 회차 기록을 최신순으로 최대 limit개 돌려준다."""
+    return get_db().execute(
+        "SELECT id, created_at, category, total, correct FROM attempts"
+        " ORDER BY id DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+
+
+def category_stats():
+    """분류별로 푼 문제 수와 맞힌 수를 돌려준다."""
+    return get_db().execute(
+        "SELECT q.category AS category, COUNT(*) AS solved, SUM(a.is_correct) AS correct"
+        " FROM answers a JOIN questions q ON q.id = a.question_id"
+        " GROUP BY q.category"
+    ).fetchall()
+
+
+def weakest_questions(limit=5):
+    """정답률이 낮은 문제부터 최대 limit개 돌려준다. 정답률이 같으면 많이 푼 문제가 먼저."""
+    return get_db().execute(
+        "SELECT q.id AS id, q.situation AS situation,"
+        " COUNT(*) AS solved, SUM(a.is_correct) AS correct"
+        " FROM answers a JOIN questions q ON q.id = a.question_id"
+        " GROUP BY q.id"
+        " ORDER BY SUM(a.is_correct) * 1.0 / COUNT(*) ASC, COUNT(*) DESC, q.id ASC"
+        " LIMIT ?",
+        (limit,),
+    ).fetchall()
+
+
 def init_app(app):
     """앱에 DB 연결 정리 함수를 등록하고, 시작할 때 DB를 준비한다."""
     app.teardown_appcontext(close_db)
