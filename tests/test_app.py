@@ -168,6 +168,12 @@ def test_6_기록_저장과_분류별_정답률(app, client):
     assert "<td>형상물</td><td>7</td><td>3</td><td>43%</td>" in compact
 
 
+def test_시작_화면에_통계_링크(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'href="/stats"' in html
+    assert "정답률 통계" in html
+
+
 # 7. SQL은 모두 파라미터 바인딩(?)을 쓴다.
 def module_string_constants(tree):
     """모듈 최상위에서 문자열 상수로 정의된 이름들."""
