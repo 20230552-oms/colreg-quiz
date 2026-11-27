@@ -1,0 +1,22 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\oms20\colreg-quiz\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\oms20\colreg-quiz
+collecting ... collected 14 items
+
+tests/test_app.py::test_1_처음_켜면_문제_20개 PASSED                     [  7%]
+tests/test_app.py::test_1_다시_켜도_중복_적재_안됨 PASSED                [ 14%]
+tests/test_app.py::test_2_전체는_중복없이_10문제 PASSED                  [ 21%]
+tests/test_app.py::test_2_분류별로_그_분류만[\ub4f1\ud654] PASSED        [ 28%]
+tests/test_app.py::test_2_분류별로_그_분류만[\ud615\uc0c1\ubb3c] PASSED  [ 35%]
+tests/test_app.py::test_2_형상물은_7문제 PASSED                          [ 42%]
+tests/test_app.py::test_3_정답_제출 PASSED                               [ 50%]
+tests/test_app.py::test_3_오답_제출 PASSED                               [ 57%]
+tests/test_app.py::test_4_보기_없이_제출 PASSED                          [ 64%]
+tests/test_app.py::test_5_결과_화면 PASSED                               [ 71%]
+tests/test_app.py::test_6_기록_저장과_분류별_정답률 PASSED               [ 78%]
+tests/test_app.py::test_시작_화면에_통계_링크 PASSED                     [ 85%]
+tests/test_app.py::test_7_SQL은_파라미터_바인딩[app.py] PASSED           [ 92%]
+tests/test_app.py::test_7_SQL은_파라미터_바인딩[db.py] PASSED            [100%]
+
+============================= 14 passed in 0.60s ==============================
