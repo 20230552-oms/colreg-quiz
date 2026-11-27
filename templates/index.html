@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>선박 등화·형상물 퀴즈</h1>
+<p class="sub">국제해상충돌예방규칙(COLREG) 제23~30조</p>
+
+<form method="post" action="{{ url_for('start') }}" class="card">
+  <p class="label">분류 선택</p>
+  {% for category in categories %}
+  <label class="option">
+    <input type="radio" name="category" value="{{ category }}" {% if loop.first %}checked{% endif %}>
+    {{ category }}
+  </label>
+  {% endfor %}
+  <button type="submit" class="btn">퀴즈 시작</button>
+</form>
+{% endblock %}

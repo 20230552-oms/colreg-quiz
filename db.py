@@ -83,6 +83,27 @@ def count_questions():
     return get_db().execute("SELECT COUNT(*) FROM questions").fetchone()[0]
 
 
+def pick_question_ids(category, limit=10):
+    """분류에서 최대 limit개 문제 id를 중복 없이 무작위로 뽑는다. '전체'면 모든 분류에서 뽑는다."""
+    if category == "전체":
+        rows = get_db().execute(
+            "SELECT id FROM questions ORDER BY RANDOM() LIMIT ?", (limit,)
+        ).fetchall()
+    else:
+        rows = get_db().execute(
+            "SELECT id FROM questions WHERE category = ? ORDER BY RANDOM() LIMIT ?",
+            (category, limit),
+        ).fetchall()
+    return [row["id"] for row in rows]
+
+
+def get_question(question_id):
+    """id로 문제 한 개를 돌려준다."""
+    return get_db().execute(
+        "SELECT * FROM questions WHERE id = ?", (question_id,)
+    ).fetchone()
+
+
 def init_app(app):
     """앱에 DB 연결 정리 함수를 등록하고, 시작할 때 DB를 준비한다."""
     app.teardown_appcontext(close_db)

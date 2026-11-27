@@ -1,8 +1,11 @@
 import os
 
-from flask import Flask
+from flask import Flask, redirect, render_template, request, session, url_for
 
 import db
+
+# 시작 화면에서 고를 수 있는 분류
+CATEGORIES = ["전체", "등화", "형상물"]
 
 
 def create_app(test_config=None):
@@ -23,6 +26,44 @@ def create_app(test_config=None):
 
     @app.route("/")
     def index():
-        return f"문제 {db.count_questions()}개 준비됨"
+        return render_template("index.html", categories=CATEGORIES)
+
+    @app.route("/start", methods=["POST"])
+    def start():
+        category = request.form.get("category", "전체")
+        if category not in CATEGORIES:
+            category = "전체"
+        # 뽑은 문제 id 목록과 현재 문제 번호를 세션에 저장한다
+        session["category"] = category
+        session["question_ids"] = db.pick_question_ids(category, 10)
+        session["index"] = 0
+        return redirect(url_for("quiz"))
+
+    @app.route("/quiz", methods=["GET", "POST"])
+    def quiz():
+        question_ids = session.get("question_ids")
+        if not question_ids:
+            return redirect(url_for("index"))
+
+        if request.method == "POST":
+            # 이번 단계에서는 채점하지 않고 다음 문제로만 넘어간다
+            session["index"] = session.get("index", 0) + 1
+            return redirect(url_for("quiz"))
+
+        index = session.get("index", 0)
+        total = len(question_ids)
+        if index >= total:
+            return render_template("quiz.html", finished=True, total=total)
+
+        question = db.get_question(question_ids[index])
+        options = [question["option1"], question["option2"], question["option3"], question["option4"]]
+        return render_template(
+            "quiz.html",
+            finished=False,
+            number=index + 1,
+            total=total,
+            question=question,
+            options=options,
+        )
 
     return app

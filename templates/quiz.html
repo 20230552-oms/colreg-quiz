@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+{% if finished %}
+<h1>퀴즈 끝</h1>
+<div class="card">
+  <p>{{ total }}문제를 모두 풀었습니다.</p>
+  <a href="{{ url_for('index') }}" class="btn">처음으로</a>
+</div>
+{% else %}
+<div class="meta">
+  <span class="progress">{{ number }} / {{ total }}</span>
+  <span class="badge">{{ question["category"] }}</span>
+</div>
+
+<form method="post" action="{{ url_for('quiz') }}" class="card">
+  <p class="situation">{{ question["situation"] }}</p>
+  {% for option in options %}
+  <label class="option">
+    <input type="radio" name="choice" value="{{ loop.index }}">
+    {{ loop.index }}. {{ option }}
+  </label>
+  {% endfor %}
+  <button type="submit" class="btn">제출</button>
+</form>
+{% endif %}
+{% endblock %}
